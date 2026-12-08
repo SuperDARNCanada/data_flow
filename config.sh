@@ -9,31 +9,31 @@ source "${HOME}/.profile"   # Get $SDC_SERV_IP for telemetry uses
 ###################################################################################################
 
 # Valid site RADAR_ID values
-readonly VALID_IDS=("sas" "pgr" "inv" "cly" "rkn")
+readonly VALID_IDS=("sas" "pgr" "inv" "cly" "rkn" "cyp")
 
 ###################################################################################################
 
 # Transfer to NAS flag. If not true, transfer to $SITE_LINUX computer instead
 # Changes what data is transferred and converted, and where the data flows through
-readonly NAS_SITES=("sas" "pgr" "inv" "cly" "rkn")
+readonly NAS_SITES=("sas" "pgr" "inv" "cly" "rkn" "cyp")
 
 ###################################################################################################
 
 # Files each site produces. If a site isn't specified they are not converting/restructuring that 
 # type of file
-readonly RAWACF_SITES=("sas" "pgr" "inv" "cly" "rkn")
+readonly RAWACF_SITES=("sas" "pgr" "inv" "cly" "rkn" "cyp")
 readonly BFIQ_SITES=()
-readonly ANTENNAS_IQ_SITES=("sas" "pgr" "inv" "cly" "rkn")
+readonly ANTENNAS_IQ_SITES=("sas" "pgr" "inv" "cly" "rkn" "cyp")
 
 # Special case sites. If a site is specified here, the data flow will be slightly altered to 
 # accomodate the site
-readonly LOW_MEMORY_SITES=("pgr" "inv" "cly" "rkn" "sas")
+readonly LOW_MEMORY_SITES=("pgr" "inv" "cly" "rkn" "sas" "cyp")
 
 ###################################################################################################
 
 # Define variables needed for telemetry
-readonly TELEMETRY_DIR="/home/logman/data_flow_logs"
-readonly TELEMETRY="logman@${SDC_SERV_IP}"
+readonly TELEMETRY_DIR=""		# TODO: Configure
+readonly TELEMETRY="user@hostname"	# TODO: Configure
 readonly TELEMETRY_RSH="ssh"
 
 ###################################################################################################

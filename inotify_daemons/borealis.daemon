@@ -28,9 +28,10 @@ readonly LOGFILE="${LOG_DIR}/${script_name}.log"
 
 readonly FILTER_TIME=120  # Minumum time between script executions in seconds
 
+# TODO: Configure inotify flags
 # Location of inotify watch directory for flags on site linux. Should match up with site-linux
 # inotify's WATCH_DIR
-readonly REMOTE_FLAG_DEST="/home/transfer/data_flow/.inotify_watchdir"
+# readonly REMOTE_FLAG_DEST="/home/transfer/data_flow/.inotify_watchdir"
 
 # Flag to send to start next script
 readonly FLAG_SRC="${HOME}/data_flow/.inotify_flags"
@@ -66,11 +67,16 @@ do
             # Pass current filename as parameter so script knows what file to omit
             printf "Executing rsync_to_nas $FILE\n"
             $HOME/data_flow/borealis/rsync_to_nas $FILE
+            printf "Generating antennas iq plots...\n"
+            $HOME/data_flow/site-linux/plot_antennas_iq <&-
+            printf "Executing rsync_to_campus...\n"
+            $HOME/data_flow/site-linux/rsync_to_campus <&-
 
+	    # TODO: Configure inotify flags
             # Send "flag" file to notify site-linux computer to start next script
-            printf "Sending $(basename ${FLAG_OUT}) to ${SITE_LINUX}:${REMOTE_FLAG_DEST}\n"
-            touch $FLAG_OUT
-            rsync --archive --rsh=ssh "${FLAG_OUT}" "${SITE_LINUX}:${REMOTE_FLAG_DEST}"
+            # printf "Sending $(basename ${FLAG_OUT}) to ${SITE_LINUX}:${REMOTE_FLAG_DEST}\n"
+            # touch $FLAG_OUT
+            # rsync --archive --rsh=ssh "${FLAG_OUT}" "${SITE_LINUX}:${REMOTE_FLAG_DEST}"
 
             printf "$(date --utc "+%Y%m%d %H:%M:%S UTC") - Inotify finished on $0\n\n"
             endtime=$(date "+%s")
