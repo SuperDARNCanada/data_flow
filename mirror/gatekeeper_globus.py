@@ -560,10 +560,13 @@ def main():
         rename(f"{gk.get_working_dir()}/{ym}.hashes",
                f"{raw_hash_dir}/{ym}.hashes")
         # From working_dir, hash yyyymm.hashes file in working_dir/raw/
-        data_hash = sha1hashing(gk.get_working_dir(), f"./raw/{ym}.hashes")
+        data_hash, hash_msg = sha1hashing(f"{ym}.hashes", raw_hash_dir)
 
         # Add yyyymm.hashes to dictionary if it doesn't exist, update existing hash o/w.
-        hashes[f"./raw/{ym}.hashes"] = data_hash
+        if data_hash != "":
+            hashes[f"./raw/{ym}.hashes"] = data_hash
+        else:
+            logger.warning(hash_msg)
 
     # Overwrite entire master.hashes file with dictionary
     with open(f"{gk.get_working_dir()}/master.hashes", 'w') as master_file:
