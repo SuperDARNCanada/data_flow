@@ -178,7 +178,8 @@ fi
 # Download blocklist directory from Cedar via rsync
 #rsync -avL --timeout=20 -e "ssh -i ~/.ssh/id_ed25519" ${cedar_login}:${CEDAR_BLOCKLIST} "${LOCALBLDIR}"/
 #rsync -avL --timeout=20 -e "ssh -i ~/.ssh/id_${cedar_user}" ${cedar_login}:${CEDAR_BLOCKLIST} "${LOCALBLDIR}"/
-rsync -avL --timeout=20 /home/${USER}/mirror_blocklists/DDWG/Blocklist/blocklist_all.txt "${LOCALBLDIR}"/
+#rsync -avL --timeout=20 /home/${USER}/mirror_blocklists/DDWG/Blocklist/blocklist_all.txt "${LOCALBLDIR}"/
+rsync -avL --timeout=20 /home/${USER}/mirror_blocklists/SuperDARN-Blocklist.txt "${LOCALBLDIR}"/
 RETURN_VALUE=$?
 echo "rsync get blocklist returned: ${RETURN_VALUE}"
 if [[ ${RETURN_VALUE} -ne 0 ]]
