@@ -45,8 +45,8 @@ import logging
 import argparse
 import hashlib
 
-from tools.gatekeeper_class import Gatekeeper, parse_data_filename, sha1hashing
-from tools.rawacf_file_check import blocklist_check, hash_check, bzip2_integrity_check, file_size_check
+from tools.gatekeeper_class import Gatekeeper, parse_data_filename
+from tools.rawacf_file_check import blocklist_check, hash_check, bzip2_integrity_check, file_size_check, sha1hashing
 
 # Make sure there is only one instance running of this script
 from tendo import singleton
@@ -195,7 +195,9 @@ def main():
     blocked_files_to_remove = []
     # Get 'blocklist_all.txt' from SuperDARN DDWG github to home directory of server running this script
     for file in files_to_upload:
-        block_out, block_msg = blocklist_check(file, f"{HOME}/mirror_blocklists/DDWG/Blocklist/blocklist_all.txt")
+        # Use blocklist from DDWG when it gets updated. For now, use blocklist file created from blocklist/ dir on Fir
+        # block_out, block_msg = blocklist_check(file, f"{HOME}/mirror_blocklists/DDWG/Blocklist/blocklist_all.txt")
+        block_out, block_msg = blocklist_check(file, f"{HOME}/mirror_blocklists/SuperDARN-Blocklist.txt")
         if block_out == 1:  # File found in blocklist
             blocked_files_to_remove.append(file)
             files_to_upload_dict.pop(file)
@@ -308,6 +310,15 @@ def main():
             if gk.cur_month == int(ym[4:6]) and gk.cur_year == int(ym[0:4]):
                 logger.info(f"Hash file for {ym} doesn't exist, creating new directory.")
                 gk.create_new_data_dir(ym[0:4], ym[4:6])
+
+                # Record hash for each file in new month and save in dictionary
+                for holding_file in list(yearmonth_dict[ym].keys()):
+                    hash, hash_msg = sha1hashing(holding_file, gk.get_holding_dir())
+                    # Only keep the file in files_to_upload if it gets successfully hashed
+                    if hash != "":
+                        files_to_upload_dict[holding_file]['hash'] = hash
+                    else:
+                        files_to_upload_dict.pop(holding_file)
             else:
                 # Error, previous month's hash files should exist already
                 sub = f"Hash file {ym}.hashes not found. Exiting."
