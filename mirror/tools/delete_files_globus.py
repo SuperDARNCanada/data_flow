@@ -73,7 +73,7 @@ if __name__ == '__main__':
     with open(file_list) as f:
         files_to_delete = f.readlines()
     files_to_delete = [x.strip() for x in files_to_delete]
-    files_to_delete = [x for x in files_to_delete if data_type in x]
+    files_to_delete = [x.split()[1] for x in files_to_delete if data_type in x]
 
     # Download hashes files
     gk.get_hashes_all(data_type=data_type)
