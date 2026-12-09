@@ -133,6 +133,7 @@ def bzip2_integrity_check(file, filepath):
                                        shell=True, stdout=subprocess.PIPE,
                                        stderr=subprocess.PIPE)
     bzip_return_code = bunzip2_process.returncode
+    out, err = bunzip2_process.communicate()
 
     if bzip_return_code == 1 or bzip_return_code == 3:
         # File not found
