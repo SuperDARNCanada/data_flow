@@ -15,7 +15,7 @@ are separated by server and usage.
 - **inotify_daemons** - Files needed to operate the dataflow as a persistent daemon using `systemd`.
   The `.daemon` files use `inotifywait` to monitor the data flow and trigger data flow scripts once
   the preceding data flow process has finished execution. The `.daemon` scripts are designed to be
-  run via `systemd`, configured using the correspinding `.service` file.
+  run via `systemd`, configured using the corresponding `.service` file.
 - **library** - Bash and python functions and tools used by data flow scripts.
 
 ## How It Works
@@ -54,8 +54,8 @@ sequentially as soon as `rsync_to_nas` finishes. Triggered on flag sent by `bore
 `archive_iq_plots` sequentially as soon as `rsync_to_campus` finishes. Triggered by flag sent by
 `site-linux.daemon`.
 
-Each of these daemons are configured through `systemd`, as described below. Example `.service` files
-are provided in `inotify_daemons/services/`.
+Each of these daemons are configured through `systemd`, as described below. The `.service` files
+are provided in `inotify_daemons/`, alongside their corresponding `.daemon` files.
 
 ## How To Install
 
@@ -85,7 +85,7 @@ To use this repository, follow the following steps:
 7. Check the logs to ensure the data flow is working correctly
     - The inotify daemon logs are available in the `~/logs/inotify_daemons/` directory
     - The data flow script logs are available in the `~/logs/[script name]` directory
-8. For telemetry purposes, summary logs are availabe for each script in the `~/logs/[script
+8. For telemetry purposes, summary logs are available for each script in the `~/logs/[script
 name]/summary/` directory. These logs contain the status of all operations on each file and easily
 parseable to monitor data flow operation. Each script rsyncs the summary files to the logging user
 on sdc-serv for uploading to the Engineering dashboard. SSH password-free connection must be setup
@@ -101,20 +101,55 @@ between each computer and logging user on sdc-serv for this to work correctly.
 To set up the inotify daemon for a given data flow computer, complete the following steps. The files
 needed are located in `inotify_daemons/`.
 
-- Determine which computer you are configuring, and which configuration files to use.
-   - For a Borealis computer (bore206, main207), use the `borealis*` files
-   - For a distribution computer (dist204, dist205), use the `site-linux*` files
-   - For the campus server (sdc-serv), use the `campus*` files
-- Copy the `[xxx].daemon` file to `/usr/local/bin/`. This is required for computers running SELinux
-  (default on OpenSUSE 16.0 or newer)
-- Copy the `[xxx].service` files to `/etc/systemd/system/`. Ensure the `ExecStart=` line matches where
-  the `[xxx].daemon` file is located.
-- Enable and start the system service: `sudo systemctl enable --now [xxx].service`
-   - For the campus server, specify the radar site using `systemctl enable --now
-     campus@sas.service`. One service will run for each radar site.
+- Determine which computer you are configuring, and which files to use:
 
-To verify that the daemon is running properly, run `systemctl status [xxx].service` and check the corresponding
-log file in `~/logs/`. If the service has failed, check the error logs with `sudo journalctl -xeu [xxx].service`
+  | Computer                         | Daemon file          | Service file                  |
+  |----------------------------------|----------------------|-------------------------------|
+  | Borealis (bore206, main207)      | `borealis.daemon`    | `borealis_dataflow.service`   |
+  | Site-Linux (dist204, dist205)    | `site-linux.daemon`  | `site-linux_dataflow.service` |
+  | Campus server (sdc-serv)         | `campus.daemon`      | `campus_dataflow@.service`    |
+
+- Copy the daemon file to `/usr/local/bin/`. This is required for computers running SELinux
+  (default on OpenSUSE 16.0 or newer), as `systemd` cannot execute scripts located in a home
+  directory. For example: `sudo cp inotify_daemons/borealis.daemon /usr/local/bin/`
+   - Use `cp`, not `mv`. A moved file keeps its home directory SELinux label and will still be
+     blocked. If the service fails with a permission error, reset the label with
+     `sudo restorecon -v /usr/local/bin/*.daemon`
+- Copy the service file to `/etc/systemd/system/`. Ensure the `ExecStart=` line matches where
+  the daemon file is located.
+- Enable and start the service: `sudo systemctl enable --now borealis_dataflow.service`
+   - For the campus server, specify the radar site as the service instance, e.g.
+     `sudo systemctl enable --now campus_dataflow@sas.service`. One service will run for each
+     radar site.
+
+To verify that the daemon is running properly, run `systemctl status [service name]` and check the
+corresponding log file in `~/logs/inotify_daemons/`. If the service has failed, check the error logs
+with `sudo journalctl -xeu [service name]`
+
+#### Updating the daemon
+Since the daemon runs from a copy in `/usr/local/bin/`, pulling changes into the `data_flow`
+repository does **not** update the running daemon. After pulling changes to a `.daemon` file, copy
+it to `/usr/local/bin/` again and restart the service:
+
+```
+sudo cp inotify_daemons/[daemon file] /usr/local/bin/
+sudo systemctl restart [service name]
+```
+
+If a `.service` file changes, copy it to `/etc/systemd/system/` again, then run
+`sudo systemctl daemon-reload` before restarting the service.
+
+#### Migrating from the old setup
+Older installs placed the service files in `/usr/lib/systemd/system/` with `ExecStart=` pointing
+into the home directory. To migrate a computer to the new setup:
+
+```
+sudo systemctl disable --now [service name]
+sudo rm /usr/lib/systemd/system/[service file]
+sudo systemctl daemon-reload
+```
+
+Then follow the setup steps above.
 
 
 ### Setting up SSH multiplexing
