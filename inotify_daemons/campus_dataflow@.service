@@ -1,9 +1,10 @@
+# This file should be copied to /etc/systemd/system/
 [Unit]
 Description=Campus %i data flow inotify daemon
 
 [Service]
 User=dataman
-ExecStart=/home/dataman/data_flow/inotify_daemons/campus.daemon %i
+ExecStart=/usr/local/bin/campus.daemon %i
 Restart=always
 
 [Install]

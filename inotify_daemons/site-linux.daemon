@@ -8,6 +8,8 @@
 # Dependencies:
 #	- inotifywait (installed by zypper in inotify-tools)
 #   - RADAR_ID and SDCOPY set as environment variables in ${HOME}/.profile
+#   - This script must be copied to /usr/local/bin/ for use with the corresponding .service
+#     file. This is required for computers running SELinux (OpenSUSE 16.0 and newer)
 #
 # Triggers from flag sent by Borealis computer inotify daemon when rsync_to_nas finishes
 

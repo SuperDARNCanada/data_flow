@@ -1,9 +1,10 @@
+# This file should be copied to /etc/systemd/system/
 [Unit]
 Description=Site-Linux data flow inotify daemon
 
 [Service]
 User=transfer
-ExecStart=/home/transfer/data_flow/inotify_daemons/site-linux.daemon
+ExecStart=/usr/local/bin/site-linux.daemon
 Restart=always
 
 [Install]

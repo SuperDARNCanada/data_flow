@@ -2,11 +2,13 @@
 # Copyright 2022 SuperDARN Canada, University of Saskatchewan
 # Author: Theodore Kolkman
 #
-# Inotify script to be run on Borealis computer. Executes rsync_to_nas
+# Inotify script to be run on Borealis computer. Executes rsync_to_nas.
 #
 # Dependencies:
 #	- inotifywait (installed by zypper in inotify-tools)
 #   - SITE_LINUX set as environment variable in $HOME/.profile
+#   - This script must be copied to /usr/local/bin/ for use with the corresponding .service
+#     file. This is required for computers running SELinux (OpenSUSE 16.0 and newer)
 #
 # Triggers rsync_to_nas when 2-hour set of Borealis files finish writing
 #

@@ -7,6 +7,8 @@
 #
 # Dependencies:
 #	- inotifywait (installed by zypper in inotify-tools)
+#   - This script must be copied to /usr/local/bin/ for use with the corresponding .service
+#     file. This is required for computers running SELinux (OpenSUSE 16.0 and newer)
 #
 # Triggers from flag sent by Site-Linux computer inotify daemon when rsync_to_campus finishes
 #
