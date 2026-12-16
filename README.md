@@ -139,19 +139,6 @@ sudo systemctl restart [service name]
 If a `.service` file changes, copy it to `/etc/systemd/system/` again, then run
 `sudo systemctl daemon-reload` before restarting the service.
 
-#### Migrating from the old setup
-Older installs placed the service files in `/usr/lib/systemd/system/` with `ExecStart=` pointing
-into the home directory. To migrate a computer to the new setup:
-
-```
-sudo systemctl disable --now [service name]
-sudo rm /usr/lib/systemd/system/[service file]
-sudo systemctl daemon-reload
-```
-
-Then follow the setup steps above.
-
-
 ### Setting up SSH multiplexing
 The University of Saskatchewan has a firewall which blocks an IP address from connecting to the
 campus network if 50 connection requests are made within one minute. The `rsync_to_campus` script
