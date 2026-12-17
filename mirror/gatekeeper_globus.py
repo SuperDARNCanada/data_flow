@@ -226,18 +226,19 @@ def main():
         files_to_upload_dict[filename].update(metadata)
 
     ###################################################################################################################
-    # Step 5.5) Will remove this section once Cedar allocation is increased!
-    # Don't transfer files from new NSSC radars until our allocation on Cedar is increased
+    # Step 5.5) Will remove this section once new NSSC radar data has been corrected
+    # Don't transfer files from new NSSC radars before 2026 for now
     # Move data from new nssc radars to holding_dir/new_nssc_data/ for local storage
     # Then, remake/check files_to_upload and exit if no files remaining in holding_dir
     new_radars = ('hje', 'hjw', 'lje', 'ljw', 'sze', 'szw')
     new_data = []
     for filename in files_to_upload_dict:
-        if files_to_upload_dict[filename]['radar'] in new_radars:
+        if ((files_to_upload_dict[filename]['radar'] in new_radars)
+                and (int(files_to_upload_dict[filename]['year']) < 2026)):
             new_data.append(filename)
 
     if len(new_data) > 0:
-        logger.info(f"Found new NSSC data files ({len(new_data)}): {new_data}")
+        logger.info(f"Found new NSSC data files before 2026 ({len(new_data)}): {new_data}")
         for file in new_data:
             files_to_upload_dict.pop(file)
         gk.move_files_to_subdir("new_nssc_data", new_data)
