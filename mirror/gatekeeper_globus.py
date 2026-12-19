@@ -301,7 +301,6 @@ def main():
                                 logger.error(f"Error trying to remove file: {error}.")
                         logger.warning(hash_msg)
                     else:  # Hash succeeded and not on mirror (new data). Update dictionary with hash value
-                        logger.info(hash_msg)
                         files_to_upload_dict[holding_file]['hash'] = hash
 
         # If yyyymm.hashes DNE, create it ONLY IF yyyymm is the current year and month
@@ -369,9 +368,6 @@ def main():
             logger.warning(f"{log_msg} Removing from list.")
             files_to_upload_dict.pop(data_file)
             failed_files[data_file] = (data_file_hash, "File contains no records (empty)")
-        else:
-            # Return code is 0, file not empty
-            logger.info(log_msg)
 
     if len(failed_files) > 0:
         logger.info(f"Found failed files ({len(failed_files)}): ")
