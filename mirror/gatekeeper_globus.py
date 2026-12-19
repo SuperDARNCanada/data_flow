@@ -226,18 +226,19 @@ def main():
         files_to_upload_dict[filename].update(metadata)
 
     ###################################################################################################################
-    # Step 5.5) Will remove this section once Cedar allocation is increased!
-    # Don't transfer files from new NSSC radars until our allocation on Cedar is increased
+    # Step 5.5) Will remove this section once new NSSC radar data has been corrected
+    # Don't transfer files from new NSSC radars before 2026 for now
     # Move data from new nssc radars to holding_dir/new_nssc_data/ for local storage
     # Then, remake/check files_to_upload and exit if no files remaining in holding_dir
     new_radars = ('hje', 'hjw', 'lje', 'ljw', 'sze', 'szw')
     new_data = []
     for filename in files_to_upload_dict:
-        if files_to_upload_dict[filename]['radar'] in new_radars:
+        if ((files_to_upload_dict[filename]['radar'] in new_radars)
+                and (int(files_to_upload_dict[filename]['year']) < 2026)):
             new_data.append(filename)
 
     if len(new_data) > 0:
-        logger.info(f"Found new NSSC data files ({len(new_data)}): {new_data}")
+        logger.info(f"Found new NSSC data files before 2026 ({len(new_data)}): {new_data}")
         for file in new_data:
             files_to_upload_dict.pop(file)
         gk.move_files_to_subdir("new_nssc_data", new_data)
@@ -300,7 +301,6 @@ def main():
                                 logger.error(f"Error trying to remove file: {error}.")
                         logger.warning(hash_msg)
                     else:  # Hash succeeded and not on mirror (new data). Update dictionary with hash value
-                        logger.info(hash_msg)
                         files_to_upload_dict[holding_file]['hash'] = hash
 
         # If yyyymm.hashes DNE, create it ONLY IF yyyymm is the current year and month
@@ -368,9 +368,6 @@ def main():
             logger.warning(f"{log_msg} Removing from list.")
             files_to_upload_dict.pop(data_file)
             failed_files[data_file] = (data_file_hash, "File contains no records (empty)")
-        else:
-            # Return code is 0, file not empty
-            logger.info(log_msg)
 
     if len(failed_files) > 0:
         logger.info(f"Found failed files ({len(failed_files)}): ")

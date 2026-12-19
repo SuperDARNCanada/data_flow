@@ -383,10 +383,15 @@ do
   DEFAULT_IFS=${IFS}
   IFS='.'
   read -ra filename <<< "$ITEM"
-  radar_id=${filename[3]}
+  file_year=${filename[0]:0:4}  # year is the first 4 characters of the filename
+  radar_id=${filename[3]}       # radar ID always comes after the third '.' in filename
   IFS=${DEFAULT_IFS}
+  # Only download files from new NSSC radars if they were made on or after 2026-01-01
+  # i.e., skip all new NSSC radar files from before 2026
   if [[ " ${NEW_NSSC_RADARS[*]} " =~ " ${radar_id} " ]]; then
-    continue
+    if (( file_year < 2026 )); then
+      continue
+    fi
   fi
 
   echo "-get ${REMOTEDIR}/${yyyy}/${mm}/${ITEM} ${HOLDINGDIR}" >> "${SFTPBATCH}"
